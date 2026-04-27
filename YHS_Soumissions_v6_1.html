@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>YHS inc. — Soumissions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f2444;
+    --blue: #1B3A6B;
+    --accent: #2563EB;
+    --light: #f0f4fa;
+    --border: #dde3ed;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --white: #ffffff;
+    --success: #16a34a;
+    --card-bg: #f7f9fc;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:#f0f4fa; color:var(--text); min-height:100vh; }
+  .app { display:flex; min-height:100vh; }
+
+  /* SIDEBAR */
+  .sidebar { width:240px; background:var(--navy); color:white; flex-shrink:0; display:flex; flex-direction:column; position:fixed; top:0; left:0; bottom:0; z-index:20; }
+  .sidebar-logo { padding:24px 20px 18px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .sidebar-logo .name { font-family:'DM Serif Display',serif; font-size:20px; color:white; }
+  .sidebar-logo .sub { font-size:10px; color:rgba(255,255,255,0.4); margin-top:2px; }
+  .sidebar-nav { padding:12px; flex:1; }
+  .nav-label { font-size:9px; text-transform:uppercase; letter-spacing:1.5px; color:rgba(255,255,255,0.3); padding:0 10px; margin:14px 0 5px; }
+  .nav-item { display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:5px; cursor:pointer; font-size:13px; color:rgba(255,255,255,0.55); transition:all 0.15s; margin-bottom:2px; }
+  .nav-item:hover { background:rgba(255,255,255,0.06); color:white; }
+  .nav-item.active { background:rgba(37,99,235,0.3); color:white; }
+  .nav-item .icon { font-size:14px; width:18px; text-align:center; }
+  .sidebar-footer { padding:14px 20px; border-top:1px solid rgba(255,255,255,0.08); font-size:11px; color:rgba(255,255,255,0.3); }
+
+  /* MAIN */
+  .main { margin-left:240px; flex:1; display:flex; flex-direction:column; }
+  .topbar { background:white; border-bottom:1px solid var(--border); padding:0 28px; height:56px; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:10; }
+  .topbar-title { font-size:14px; font-weight:600; }
+  .content { padding:28px; flex:1; }
+
+  /* BUTTONS */
+  .btn { display:inline-flex; align-items:center; gap:6px; padding:8px 15px; border-radius:6px; font-size:12.5px; font-weight:500; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; transition:all 0.15s; }
+  .btn-primary { background:var(--accent); color:white; }
+  .btn-primary:hover { background:#1d4ed8; }
+  .btn-outline { background:white; color:var(--text); border:1px solid var(--border); }
+  .btn-outline:hover { background:var(--light); }
+  .btn-ghost { background:transparent; color:var(--muted); border:none; }
+  .btn-ghost:hover { color:var(--text); }
+  .btn-sm { padding:5px 10px; font-size:11.5px; }
+
+  /* VIEWS */
+  .view { display:none; }
+  .view.active { display:block; }
+
+  /* STATS */
+  .stats-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:24px; }
+  .stat-card { background:white; border:1px solid var(--border); border-radius:8px; padding:18px 20px; }
+  .stat-label { font-size:10.5px; text-transform:uppercase; letter-spacing:0.7px; color:var(--muted); margin-bottom:6px; }
+  .stat-value { font-size:26px; font-weight:700; color:var(--text); font-family:'DM Serif Display',serif; }
+  .stat-sub { font-size:11px; color:var(--muted); margin-top:3px; }
+
+  /* TABLE */
+  .table-card { background:white; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .table-header { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  .table-header h2 { font-size:13.5px; font-weight:600; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; padding:9px 18px; font-size:10px; text-transform:uppercase; letter-spacing:0.7px; color:var(--muted); background:var(--card-bg); border-bottom:1px solid var(--border); font-weight:500; }
+  td { padding:12px 18px; font-size:12.5px; border-bottom:1px solid #f5f5f5; vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:#fafbff; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:20px; font-size:10.5px; font-weight:500; }
+  .badge-draft { background:#f3f4f6; color:#6b7280; }
+  .badge-sent { background:#dbeafe; color:#1d4ed8; }
+  .badge-signed { background:#dcfce7; color:#16a34a; }
+  .action-btn { background:none; border:none; cursor:pointer; color:var(--muted); font-size:12px; padding:3px 7px; border-radius:4px; font-family:'DM Sans',sans-serif; transition:all 0.1s; }
+  .action-btn:hover { background:var(--light); color:var(--accent); }
+
+  /* FORM LAYOUT */
+  .form-layout { display:grid; grid-template-columns:1fr 320px; gap:20px; align-items:start; }
+  .form-steps { display:flex; flex-direction:column; gap:16px; }
+  .form-card { background:white; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
+  .form-card-header { padding:12px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:9px; }
+  .step-num { width:22px; height:22px; background:var(--accent); color:white; border-radius:50%; font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .form-card-header h3 { font-size:13px; font-weight:600; }
+  .form-card-body { padding:18px; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .form-grid.cols-3 { grid-template-columns:1fr 1fr 1fr; }
+  .form-full { grid-column:1/-1; }
+  .field { display:flex; flex-direction:column; gap:4px; }
+  label { font-size:11px; font-weight:500; color:var(--text); }
+  input[type="text"], input[type="email"], input[type="number"], select, textarea {
+    font-family:'DM Sans',sans-serif; font-size:12.5px; padding:8px 11px;
+    border:1px solid var(--border); border-radius:5px; color:var(--text); background:white; transition:border 0.15s; width:100%;
+  }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(37,99,235,0.08); }
+
+  /* ZONES */
+  .zones-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .zone-item {
+    display:flex; align-items:center; gap:8px; padding:7px 10px;
+    border:1px solid var(--border); border-radius:5px; cursor:pointer;
+    font-size:11.5px; transition:all 0.1s; background:white; user-select:none;
+  }
+  .zone-item:hover { border-color:var(--accent); background:#f0f6ff; }
+  .zone-item.checked { border-color:var(--accent); background:#eff6ff; color:var(--accent); font-weight:500; }
+  .zone-item .zcheck { width:15px; height:15px; border:1.5px solid var(--border); border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:10px; flex-shrink:0; transition:all 0.1s; }
+  .zone-item.checked .zcheck { background:var(--accent); border-color:var(--accent); color:white; }
+  .zone-item.checked .zcheck::after { content:'✓'; }
+  .zone-count { display:flex; align-items:center; gap:4px; margin-left:auto; }
+  .zone-count button { width:20px; height:20px; border:1px solid var(--border); border-radius:3px; background:white; cursor:pointer; font-size:12px; display:flex; align-items:center; justify-content:center; line-height:1; color:var(--text); }
+  .zone-count button:hover { background:var(--light); }
+  .zone-count span { font-size:12px; font-weight:600; min-width:16px; text-align:center; color:var(--text); }
+
+  /* SERVICES */
+  .services-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .service-check { display:flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid var(--border); border-radius:5px; cursor:pointer; font-size:11.5px; transition:all 0.1s; background:white; user-select:none; }
+  .service-check:hover { border-color:var(--accent); background:#f0f6ff; }
+  .service-check.checked { border-color:var(--accent); background:#eff6ff; color:var(--accent); font-weight:500; }
+  .service-check input { display:none; }
+  .check-icon { width:15px; height:15px; border:1.5px solid var(--border); border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:10px; flex-shrink:0; transition:all 0.1s; }
+  .service-check.checked .check-icon { background:var(--accent); border-color:var(--accent); color:white; }
+  .service-check.checked .check-icon::after { content:'✓'; }
+  /* DAYS */
+  .days-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .day-pill { padding:6px 12px; border:1.5px solid var(--border); border-radius:20px; font-size:11.5px; cursor:pointer; transition:all 0.1s; background:white; font-family:'DM Sans',sans-serif; font-weight:500; user-select:none; }
+  .day-pill:hover { border-color:var(--accent); }
+  .day-pill.selected { background:var(--accent); border-color:var(--accent); color:white; }
+
+  /* SECTION LABEL inside card */
+  .subsection { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.8px; color:var(--muted); margin:14px 0 8px; padding-bottom:4px; border-bottom:1px solid #f0f0f0; }
+  .subsection:first-child { margin-top:0; }
+
+  /* PREVIEW */
+  .preview-card { background:white; border:1px solid var(--border); border-radius:8px; overflow:hidden; position:sticky; top:72px; }
+  .preview-header { background:var(--navy); color:white; padding:14px 18px; }
+  .preview-header h3 { font-size:10px; text-transform:uppercase; letter-spacing:1px; opacity:0.55; margin-bottom:3px; }
+  .preview-client { font-size:15px; font-weight:600; }
+  .preview-body { padding:16px; }
+  .preview-row { display:flex; justify-content:space-between; font-size:11.5px; padding:4px 0; border-bottom:1px solid #f5f5f5; }
+  .preview-row:last-child { border-bottom:none; }
+  .preview-row .pk { color:var(--muted); }
+  .preview-row .pv { font-weight:600; }
+  .preview-zones { padding:10px 16px; background:var(--card-bg); border-top:1px solid var(--border); }
+  .preview-zones-title { font-size:9.5px; text-transform:uppercase; letter-spacing:0.7px; color:var(--muted); margin-bottom:6px; }
+  .preview-zone-chips { display:flex; flex-wrap:wrap; gap:4px; }
+  .preview-zone-chip { background:white; border:1px solid var(--border); border-radius:3px; padding:2px 7px; font-size:10px; color:var(--text); }
+  .preview-price { background:var(--blue); color:white; padding:14px 18px; text-align:center; }
+  .preview-price .pl { font-size:9px; text-transform:uppercase; letter-spacing:1px; opacity:0.7; margin-bottom:3px; }
+  .preview-price .pm { font-family:'DM Serif Display',serif; font-size:30px; }
+  .preview-price .ps { font-size:10px; opacity:0.6; margin-top:2px; }
+  .preview-actions { padding:14px 16px; display:flex; flex-direction:column; gap:7px; }
+
+  /* EMPTY */
+  .empty-state { text-align:center; padding:50px 20px; color:var(--muted); }
+  .empty-icon { font-size:36px; margin-bottom:10px; }
+  .empty-state h3 { font-size:14px; color:var(--text); margin-bottom:5px; }
+  .empty-state p { font-size:12px; }
+
+  /* TOAST */
+  .toast { position:fixed; bottom:20px; right:20px; background:var(--text); color:white; padding:10px 18px; border-radius:7px; font-size:12.5px; transform:translateY(70px); opacity:0; transition:all 0.3s; z-index:100; }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  /* MODAL */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center; z-index:50; }
+  .modal-overlay.open { display:flex; }
+  .modal { background:white; border-radius:10px; width:460px; max-width:90vw; overflow:hidden; }
+  .modal-header { padding:18px 22px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  .modal-header h2 { font-size:14px; font-weight:600; }
+  .modal-body { padding:22px; }
+  .modal-footer { padding:14px 22px; border-top:1px solid var(--border); display:flex; justify-content:flex-end; gap:8px; }
+
+  .price-tag { background:var(--blue); color:white; border-radius:7px; padding:14px 18px; text-align:center; margin-top:14px; }
+  .price-tag .pl { font-size:10px; text-transform:uppercase; letter-spacing:1px; opacity:0.7; margin-bottom:3px; }
+  .price-tag .pm { font-family:'DM Serif Display',serif; font-size:26px; }
+
+  .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px; }
+  .detail-item .dk { color:var(--muted); font-size:10.5px; }
+  .detail-item .dv { font-weight:600; margin-top:1px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="name">YHS inc.</div>
+      <div class="sub">Entretien ménager commercial</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-label">Menu</div>
+      <div class="nav-item active" onclick="showView('dashboard')"><span class="icon">⊞</span> Tableau de bord</div>
+      <div class="nav-item" onclick="showView('nouvelle')"><span class="icon">+</span> Nouvelle soumission</div>
+      <div class="nav-item" onclick="showView('liste')"><span class="icon">☰</span> Mes soumissions</div>
+    </nav>
+    <div class="sidebar-footer">Hammoum Samy · YHS inc.</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Tableau de bord</div>
+      <div><button class="btn btn-primary" onclick="showView('nouvelle')">+ Nouvelle soumission</button></div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Soumissions totales</div>
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-sub">Créées</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Valeur mensuelle</div>
+            <div class="stat-value" id="stat-valeur">0 $</div>
+            <div class="stat-sub">Si tous signés</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Contrats signés</div>
+            <div class="stat-value" id="stat-signees">0</div>
+            <div class="stat-sub">Actifs</div>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-header">
+            <h2>Soumissions récentes</h2>
+            <button class="btn btn-outline btn-sm" onclick="showView('liste')">Voir tout</button>
+          </div>
+          <div id="dashboard-table"><div class="empty-state"><div class="empty-icon">📋</div><h3>Aucune soumission</h3><p>Créez votre première soumission.</p></div></div>
+        </div>
+      </div>
+
+      <!-- LISTE -->
+      <div class="view" id="view-liste">
+        <div class="table-card">
+          <div class="table-header">
+            <h2>Toutes les soumissions</h2>
+            <button class="btn btn-primary btn-sm" onclick="showView('nouvelle')">+ Nouvelle</button>
+          </div>
+          <div id="liste-table"><div class="empty-state"><div class="empty-icon">📋</div><h3>Aucune soumission</h3><p>Créez votre première soumission.</p></div></div>
+        </div>
+      </div>
+
+      <!-- NOUVELLE SOUMISSION -->
+      <div class="view" id="view-nouvelle">
+        <div class="form-layout">
+          <div class="form-steps">
+
+            <!-- ÉTAPE 1 : CLIENT -->
+            <div class="form-card">
+              <div class="form-card-header"><div class="step-num">1</div><h3>Informations client</h3></div>
+              <div class="form-card-body">
+                <div class="form-grid">
+                  <div class="field form-full"><label>Nom de l'établissement</label><input type="text" id="f-client" placeholder="Nom de l'entreprise ou du commerce" oninput="recalculer()"></div>
+                  <div class="field"><label>Contact</label><input type="text" id="f-contact" placeholder="Nom du responsable"></div>
+                  <div class="field"><label>Téléphone</label><input type="text" id="f-tel" placeholder="514-000-0000"></div>
+                  <div class="field"><label>Courriel</label><input type="email" id="f-email" placeholder="info@exemple.com"></div>
+                  <div class="field"><label>Adresse</label><input type="text" id="f-adresse" placeholder="123 rue Exemple"></div>
+                  <div class="field"><label>Ville</label><input type="text" id="f-ville" placeholder="Montréal, QC"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ÉTAPE 2 : BÂTIMENT -->
+            <div class="form-card">
+              <div class="form-card-header"><div class="step-num">2</div><h3>Bâtiment</h3></div>
+              <div class="form-card-body">
+                <div class="form-grid">
+                  <div class="field"><label>Superficie</label><input type="number" id="f-superficie" placeholder="ex: 5000" oninput="recalculer()"></div>
+                  <div class="field"><label>Unité</label>
+                    <select id="f-unite" onchange="recalculer()">
+                      <option value="sqft">pi²</option>
+                      <option value="m2">m²</option>
+                    </select>
+                  </div>
+                  <div class="field form-full"><label>Type de bâtiment</label>
+                    <select id="f-type" onchange="onTypeChange()">
+                      <option value="">-- Sélectionner --</option>
+                      <option value="bureaux">Bureaux / Bureau professionnel</option>
+                      <option value="cabinet">Cabinet (avocat, comptable, notaire)</option>
+                      <option value="gym_combat">Gym / Sport de combat</option>
+                      <option value="gym_fitness">Gym / Fitness général</option>
+                      <option value="clinique">Clinique / Médical</option>
+                      <option value="dentaire">Clinique dentaire</option>
+                      <option value="garderie">Garderie / CPE</option>
+                      <option value="ecole">École / Institution</option>
+                      <option value="commerce">Commerce / Retail</option>
+                      <option value="restaurant">Restaurant / Bar</option>
+                      <option value="hotel">Hôtel / Hébergement</option>
+                      <option value="usine">Usine / Manufacture</option>
+                      <option value="entrepot">Entrepôt / Logistique</option>
+                      <option value="garage">Garage / Automobile</option>
+                      <option value="residences">Résidence pour aînés</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Accès</label>
+                    <select id="f-acces" onchange="recalculer()">
+                      <option value="">-- Sélectionner --</option>
+                      <option value="easy">Facile (clé)</option>
+                      <option value="medium">Moyen</option>
+                      <option value="difficult">Difficile</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Stationnement</label>
+                    <select id="f-parking" onchange="recalculer()">
+                      <option value="">-- Sélectionner --</option>
+                      <option value="free">Accessible</option>
+                      <option value="paid">Payant</option>
+                      <option value="none">Aucun</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Niveau de saleté</label>
+                    <select id="f-salete" onchange="recalculer()">
+                      <option value="">-- Sélectionner --</option>
+                      <option value="light">Léger</option>
+                      <option value="medium">Moyen</option>
+                      <option value="high">Élevé</option>
+                      <option value="very_high">Très élevé</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Distance</label>
+                    <select id="f-distance" onchange="recalculer()">
+                      <option value="">-- Sélectionner --</option>
+                      <option value="local">Locale</option>
+                      <option value="medium">Moyenne</option>
+                      <option value="long">Longue</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ÉTAPE 3 : ZONES -->
+            <div class="form-card">
+              <div class="form-card-header"><div class="step-num">3</div><h3>Zones à entretenir</h3></div>
+              <div class="form-card-body">
+                <div id="zones-container">
+                  <div class="empty-state" style="padding:20px;">
+                    <div class="empty-icon">🏢</div>
+                    <p>Sélectionnez d'abord un type de bâtiment</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ÉTAPE 4 : SERVICES -->
+            <div class="form-card">
+              <div class="form-card-header"><div class="step-num">4</div><h3>Services</h3></div>
+              <div class="form-card-body">
+                <div class="services-grid" id="services-container">
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="poubelles"><span class="check-icon"></span> Vider les poubelles</label>
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="aspirateur"><span class="check-icon"></span> Aspirateur</label>
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="mop"><span class="check-icon"></span> Mop / vadrouille</label>
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="toilettes"><span class="check-icon"></span> Toilettes / douches</label>
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="depoussierage"><span class="check-icon"></span> Dépoussiérage</label>
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="plinthes"><span class="check-icon"></span> Plinthes</label>
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="desinfection"><span class="check-icon"></span> Désinfection</label>
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="vitres_int"><span class="check-icon"></span> Vitres intérieures</label>
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="vitres_ext"><span class="check-icon"></span> Vitres extérieures</label>
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="tapis"><span class="check-icon"></span> Tapis (extraction)</label>
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="machine"><span class="check-icon"></span> Machine à plancher</label>
+                  <label class="service-check" onclick="toggleService(this, event)"><input type="checkbox" data-id="polissage"><span class="check-icon"></span> Polissage</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- ÉTAPE 5 : FRÉQUENCE -->
+            <div class="form-card">
+              <div class="form-card-header"><div class="step-num">5</div><h3>Fréquence</h3></div>
+              <div class="form-card-body">
+                <div class="field" style="margin-bottom:14px;">
+                  <label>Jours de service</label>
+                  <div class="days-row" style="margin-top:7px;">
+                    <div class="day-pill" onclick="toggleDay(this)" data-day="Lun">Lun</div>
+                    <div class="day-pill" onclick="toggleDay(this)" data-day="Mar">Mar</div>
+                    <div class="day-pill" onclick="toggleDay(this)" data-day="Mer">Mer</div>
+                    <div class="day-pill" onclick="toggleDay(this)" data-day="Jeu">Jeu</div>
+                    <div class="day-pill" onclick="toggleDay(this)" data-day="Ven">Ven</div>
+                    <div class="day-pill" onclick="toggleDay(this)" data-day="Sam">Sam</div>
+                    <div class="day-pill" onclick="toggleDay(this)" data-day="Dim">Dim</div>
+                  </div>
+                </div>
+                <div class="form-grid">
+                  <div class="field"><label>Horaire</label>
+                    <select id="f-horaire" onchange="recalculer()">
+                      <option value="">-- Sélectionner --</option>
+                      <option value="evening">Soir</option>
+                      <option value="day">Jour</option>
+                      <option value="night">Nuit</option>
+                    </select>
+                  </div>
+                  <div class="field"><label>Type de contrat</label>
+                    <select id="f-contrat" onchange="recalculer()">
+                      <option value="">-- Sélectionner --</option>
+                      <option value="monthly">Mensuel (4.33 sem)</option>
+                      <option value="fixed">Fixe (4 sem)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- NOTES -->
+            <div class="form-card">
+              <div class="form-card-header"><div class="step-num">6</div><h3>Notes internes</h3></div>
+              <div class="form-card-body">
+                <div class="field"><label>Notes (non visibles sur le PDF)</label><textarea id="f-notes" rows="3" placeholder="Particularités du site, infos supplémentaires..."></textarea></div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- PREVIEW -->
+          <div>
+            <div class="preview-card">
+              <div class="preview-header">
+                <h3>Aperçu</h3>
+                <div class="preview-client" id="p-client">—</div>
+              </div>
+
+              <!-- AVANT CALCUL -->
+              <div id="p-before-calc" style="padding:24px 16px; text-align:center; color:var(--muted);">
+                <div style="font-size:28px; margin-bottom:10px;">📋</div>
+                <div style="font-size:12px; line-height:1.7;">Remplissez les informations<br/>puis cliquez sur Calculer</div>
+              </div>
+
+              <!-- APRÈS CALCUL (caché par défaut) -->
+              <div id="p-after-calc" style="display:none;">
+                <div class="preview-body">
+                  <div class="preview-row"><span class="pk">Superficie</span><span class="pv" id="p-superficie">—</span></div>
+                  <div class="preview-row"><span class="pk">Heures estimées</span><span class="pv" id="p-heures">—</span></div>
+                  <div class="preview-row"><span class="pk">Jours / semaine</span><span class="pv" id="p-jours">—</span></div>
+                  <div class="preview-row"><span class="pk">Visites / mois</span><span class="pv" id="p-visites">—</span></div>
+                  <div class="preview-row"><span class="pk">Horaire</span><span class="pv" id="p-horaire">—</span></div>
+                  <div class="preview-row"><span class="pk">Travailleurs</span><span class="pv" id="p-workers">—</span></div>
+                </div>
+                <div class="preview-zones" id="p-zones-block" style="display:none">
+                  <div class="preview-zones-title">Zones sélectionnées</div>
+                  <div class="preview-zone-chips" id="p-zones"></div>
+                </div>
+                <div class="preview-price">
+                  <div class="pl">Prix mensuel estimé</div>
+                  <div class="pm" id="p-prix">— $</div>
+                  <div class="ps" id="p-visite-prix"></div>
+                </div>
+              </div>
+
+              <!-- BOUTON CALCULER -->
+              <div id="p-calc-btn-zone" style="padding:14px 16px;">
+                <button class="btn btn-primary" onclick="calculerEtAfficher()" style="width:100%; font-size:13px; padding:10px;">Calculer le prix</button>
+              </div>
+
+              <!-- ACTIONS (cachées avant calcul) -->
+              <div id="p-actions" style="display:none; padding:0 16px 14px; display:none; flex-direction:column; gap:7px;">
+                <button class="btn btn-outline" onclick="resetCalcul()" style="width:100%">Modifier</button>
+                <button class="btn btn-outline" onclick="genererPDF()" style="width:100%">Générer PDF</button>
+                <button class="btn btn-primary" onclick="sauvegarder()" style="width:100%">Sauvegarder</button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="modal-overlay" onclick="fermerModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Soumission</h2>
+      <button class="btn btn-ghost" onclick="fermerModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="fermerModal()">Fermer</button>
+      <button class="btn btn-primary" id="modal-pdf-btn">Générer PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───
+let soumissions = JSON.parse(localStorage.getItem('yhs-soumissions') || '[]');
+let quoteCounter = parseInt(localStorage.getItem('yhs-counter') || '1');
+let selectedZones = {}; // { zone_id: count }
+
+// ─── CONFIG PRICING ───
+const CONFIG = {
+  hourlyRate: 38,
+  overhead: 20,
+  margin: 1.35,
+  minPrice: 120,
+  cleaningRate: 2500, // pi²/h
+  scheduleM: { day:1.15, evening:1.00, night:1.10 },
+  accessM:   { easy:1.00, medium:1.05, difficult:1.15 },
+  dirtM:     { light:1.00, medium:1.10, high:1.20, very_high:1.35 },
+  distanceM: { local:1.00, medium:1.03, long:1.07 },
+  parkingFee:{ free:0, paid:10, none:20 },
+  // Heures par zone (par unité)
+  zoneHours: {
+    toilette: 0.20, douche: 0.15, bureau_prive: 0.08,
+    salle_reunion: 0.12, salle_conference: 0.12, aire_ouverte: 0.05,
+    reception: 0.10, accueil: 0.10, cuisine: 0.20, cafeteria: 0.25,
+    couloir: 0.08, salle_pause: 0.10, salle_serveurs: 0.05,
+    archives: 0.06, salle_attente: 0.08, pharmacie: 0.10,
+    salle_examen: 0.20, labo: 0.15, sterilisation: 0.20,
+    bureau_medecin: 0.10, salle_traitement: 0.20,
+    vestiaire: 0.15, salle_jeux: 0.12, dortoir: 0.15,
+    salle_activites: 0.12, salle_bain_enfants: 0.25,
+    salle_classe: 0.10, gymnase: 0.20, bibliotheque: 0.10,
+    salle_profs: 0.08, salle_cardio: 0.15, salle_muscu: 0.15,
+    ring_boxe: 0.20, cage_mma: 0.25, open_mat: 0.30,
+    salle_cours_collectifs: 0.15, sauna: 0.15, piscine: 0.30,
+    grande_salle: 0.15, plancher_vente: 0.08, reserve: 0.08,
+    vitrine: 0.10, caisses: 0.05, salle_manger: 0.12,
+    bar: 0.15, cuisine_resto: 0.30, chambre_froide: 0.10,
+    terrasse: 0.10, lobby: 0.12, chambre: 0.20,
+    spa: 0.20, buanderie: 0.10, zone_production: 0.06,
+    zone_assemblage: 0.06, entrepot_matieres: 0.04,
+    entrepot_produits: 0.04, quai: 0.08, zone_stockage: 0.04,
+    zone_tri: 0.06, atelier: 0.10, zone_lavage: 0.12,
+    salon_commun: 0.10, chambre_ainee: 0.25,
+  },
+  // Multiplicateurs services
+  serviceM: {
+    desinfection: 1.10, vitres_int: 1.08, vitres_ext: 1.12,
+    tapis: 1.10, machine: 1.12, polissage: 1.10,
+  }
+};
+
+// ─── ZONES PAR TYPE ───
+const ZONES = {
+  bureaux: [
+    { id:'bureau_prive', label:'Bureaux privés' },
+    { id:'aire_ouverte', label:'Aire ouverte' },
+    { id:'salle_reunion', label:'Salles de réunion' },
+    { id:'reception', label:'Réception' },
+    { id:'cuisine', label:'Cuisine / cafétéria' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'couloir', label:'Couloirs' },
+    { id:'salle_serveurs', label:'Salle de serveurs' },
+    { id:'salle_pause', label:'Salle de pause' },
+  ],
+  cabinet: [
+    { id:'bureau_prive', label:'Bureaux privés' },
+    { id:'salle_conference', label:'Salle de conférence' },
+    { id:'archives', label:'Salle d\'archives' },
+    { id:'reception', label:'Réception' },
+    { id:'salle_attente', label:'Salle d\'attente' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'cuisine', label:'Cuisine' },
+    { id:'couloir', label:'Couloirs' },
+  ],
+  gym_combat: [
+    { id:'grande_salle', label:'Grande salle d\'entraînement' },
+    { id:'ring_boxe', label:'Ring de boxe' },
+    { id:'cage_mma', label:'Cage / Ring MMA' },
+    { id:'open_mat', label:'Zone open mat' },
+    { id:'vestiaire', label:'Vestiaires' },
+    { id:'douche', label:'Douches' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'accueil', label:'Réception / accueil' },
+    { id:'salle_cardio', label:'Salle de cardio' },
+    { id:'salle_muscu', label:'Salle de musculation' },
+  ],
+  gym_fitness: [
+    { id:'salle_cardio', label:'Salle de cardio' },
+    { id:'salle_muscu', label:'Salle de musculation' },
+    { id:'salle_cours_collectifs', label:'Cours collectifs' },
+    { id:'vestiaire', label:'Vestiaires' },
+    { id:'douche', label:'Douches' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'accueil', label:'Réception' },
+    { id:'sauna', label:'Sauna / spa' },
+    { id:'piscine', label:'Piscine' },
+  ],
+  clinique: [
+    { id:'salle_examen', label:'Salles d\'examen' },
+    { id:'salle_attente', label:'Salle d\'attente' },
+    { id:'reception', label:'Réception' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'bureau_medecin', label:'Bureau médecin' },
+    { id:'labo', label:'Laboratoire' },
+    { id:'sterilisation', label:'Salle de stérilisation' },
+    { id:'couloir', label:'Couloirs' },
+    { id:'pharmacie', label:'Pharmacie' },
+  ],
+  dentaire: [
+    { id:'salle_traitement', label:'Salles de traitement' },
+    { id:'sterilisation', label:'Salle de stérilisation' },
+    { id:'salle_attente', label:'Salle d\'attente' },
+    { id:'reception', label:'Réception' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'bureau_medecin', label:'Bureau admin' },
+    { id:'labo', label:'Laboratoire' },
+  ],
+  garderie: [
+    { id:'salle_jeux', label:'Salles de jeux' },
+    { id:'dortoir', label:'Dortoirs' },
+    { id:'cuisine', label:'Cuisine' },
+    { id:'salle_bain_enfants', label:'Salle de bain enfants' },
+    { id:'toilette', label:'Toilettes adultes' },
+    { id:'accueil', label:'Réception' },
+    { id:'salle_activites', label:'Salle d\'activités' },
+  ],
+  ecole: [
+    { id:'salle_classe', label:'Salles de classe' },
+    { id:'gymnase', label:'Gymnase' },
+    { id:'cafeteria', label:'Cafétéria' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'couloir', label:'Corridors' },
+    { id:'bibliotheque', label:'Bibliothèque' },
+    { id:'bureau_prive', label:'Bureau admin' },
+    { id:'salle_profs', label:'Salle des profs' },
+    { id:'vestiaire', label:'Vestiaires' },
+  ],
+  commerce: [
+    { id:'plancher_vente', label:'Plancher de vente' },
+    { id:'reserve', label:'Réserve / entrepôt' },
+    { id:'vestiaire', label:'Vestiaires clients' },
+    { id:'caisses', label:'Caisses' },
+    { id:'bureau_prive', label:'Bureau back-office' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'vitrine', label:'Vitrine' },
+  ],
+  restaurant: [
+    { id:'salle_manger', label:'Salle à manger' },
+    { id:'cuisine_resto', label:'Cuisine' },
+    { id:'bar', label:'Bar' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'quai', label:'Zone de livraison' },
+    { id:'chambre_froide', label:'Chambre froide' },
+    { id:'terrasse', label:'Terrasse couverte' },
+    { id:'vestiaire', label:'Vestiaires employés' },
+  ],
+  hotel: [
+    { id:'chambre', label:'Chambres' },
+    { id:'couloir', label:'Couloirs' },
+    { id:'lobby', label:'Lobby' },
+    { id:'salle_conference', label:'Salle de conférence' },
+    { id:'salle_manger', label:'Restaurant' },
+    { id:'cuisine_resto', label:'Cuisine' },
+    { id:'spa', label:'Spa' },
+    { id:'piscine', label:'Piscine' },
+    { id:'toilette', label:'Toilettes communs' },
+    { id:'buanderie', label:'Buanderie' },
+  ],
+  usine: [
+    { id:'zone_production', label:'Zone de production' },
+    { id:'zone_assemblage', label:'Zone d\'assemblage' },
+    { id:'entrepot_matieres', label:'Entrepôt matières premières' },
+    { id:'entrepot_produits', label:'Entrepôt produits finis' },
+    { id:'quai', label:'Quai de chargement' },
+    { id:'vestiaire', label:'Vestiaires' },
+    { id:'douche', label:'Douches' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'bureau_prive', label:'Bureaux admin' },
+    { id:'cafeteria', label:'Cafétéria' },
+    { id:'salle_pause', label:'Salle de pause' },
+  ],
+  entrepot: [
+    { id:'zone_stockage', label:'Zone de stockage' },
+    { id:'quai', label:'Quai de chargement' },
+    { id:'bureau_prive', label:'Bureaux admin' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'salle_pause', label:'Salle de pause' },
+    { id:'vestiaire', label:'Vestiaires' },
+    { id:'zone_tri', label:'Zone de tri' },
+  ],
+  garage: [
+    { id:'atelier', label:'Ateliers de réparation' },
+    { id:'zone_lavage', label:'Zone de lavage' },
+    { id:'salle_attente', label:'Salle d\'attente clients' },
+    { id:'bureau_prive', label:'Bureaux' },
+    { id:'toilette', label:'Toilettes' },
+    { id:'reserve', label:'Zone de stockage pièces' },
+  ],
+  residences: [
+    { id:'chambre_ainee', label:'Chambres' },
+    { id:'salle_manger', label:'Salles à manger' },
+    { id:'cuisine', label:'Cuisine' },
+    { id:'salon_commun', label:'Salons communs' },
+    { id:'toilette', label:'Toilettes / salles de bain' },
+    { id:'couloir', label:'Corridors' },
+    { id:'salle_activites', label:'Salle d\'activités' },
+    { id:'reception', label:'Réception' },
+    { id:'pharmacie', label:'Pharmacie' },
+  ],
+};
+
+// ─── NAVIGATION ───
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  const titles = { dashboard:'Tableau de bord', nouvelle:'Nouvelle soumission', liste:'Mes soumissions' };
+  document.getElementById('topbar-title').textContent = titles[name];
+  const idx = { dashboard:0, nouvelle:1, liste:2 };
+  document.querySelectorAll('.nav-item')[idx[name]].classList.add('active');
+  if (name === 'dashboard' || name === 'liste') renderListes();
+}
+
+// ─── TYPE CHANGE → ZONES ───
+function onTypeChange() {
+  const type = document.getElementById('f-type').value;
+  selectedZones = {};
+  const container = document.getElementById('zones-container');
+
+  if (!type || !ZONES[type]) {
+    container.innerHTML = `<div class="empty-state" style="padding:20px;"><div class="empty-icon">🏢</div><p>Sélectionnez d'abord un type de bâtiment</p></div>`;
+    recalculer();
+    return;
+  }
+
+  const zones = ZONES[type];
+  let html = '<div class="zones-grid">';
+  zones.forEach(z => {
+    html += `
+      <div class="zone-item" id="zone-${z.id}" onclick="toggleZone('${z.id}', '${z.label}')">
+        <div class="zcheck"></div>
+        <span>${z.label}</span>
+        <div class="zone-count" id="zcount-${z.id}" style="display:none">
+          <button onclick="event.stopPropagation(); changeCount('${z.id}',-1)">−</button>
+          <span id="zval-${z.id}">1</span>
+          <button onclick="event.stopPropagation(); changeCount('${z.id}',1)">+</button>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+  recalculer();
+}
+
+function toggleZone(id, label) {
+  const el = document.getElementById('zone-' + id);
+  const counter = document.getElementById('zcount-' + id);
+
+  if (selectedZones[id]) {
+    delete selectedZones[id];
+    el.classList.remove('checked');
+    counter.style.display = 'none';
+  } else {
+    selectedZones[id] = 1;
+    el.classList.add('checked');
+    counter.style.display = 'flex';
+  }
+  recalculer();
+}
+
+function changeCount(id, delta) {
+  if (!selectedZones[id]) return;
+  selectedZones[id] = Math.max(1, selectedZones[id] + delta);
+  document.getElementById('zval-' + id).textContent = selectedZones[id];
+  recalculer();
+}
+
+// ─── SERVICES ───
+function toggleService(el, event) {
+  if (event) event.preventDefault();
+  el.classList.toggle('checked');
+  const cb = el.querySelector('input');
+  cb.checked = !cb.checked;
+  recalculer();
+}
+
+// ─── JOURS ───
+function toggleDay(el) {
+  el.classList.toggle('selected');
+  recalculer();
+}
+
+function getSelectedDays() {
+  return [...document.querySelectorAll('.day-pill.selected')].map(d => d.dataset.day);
+}
+
+// ─── ALGORITHME CALCUL ───
+function recalculer() {
+  const superficie = parseFloat(document.getElementById('f-superficie').value) || 0;
+  const unite = document.getElementById('f-unite').value;
+  const sqft = unite === 'm2' ? superficie * 10.7639 : superficie;
+
+  const horaire  = document.getElementById('f-horaire').value;
+  const distance = document.getElementById('f-distance').value;
+  const salete   = document.getElementById('f-salete').value;
+  const parking  = document.getElementById('f-parking').value;
+  const acces    = document.getElementById('f-acces').value;
+  const contrat  = document.getElementById('f-contrat').value;
+  const jours    = getSelectedDays().length;
+
+  // Heures de base (superficie)
+  const baseHours = sqft > 0 ? sqft / CONFIG.cleaningRate : 0;
+
+  // Heures zones
+  let zoneHours = 0;
+  Object.entries(selectedZones).forEach(([id, count]) => {
+    const h = CONFIG.zoneHours[id] || 0.10;
+    zoneHours += h * count;
+  });
+
+  // Heures services additionnels
+  let serviceMultiplier = 1.0;
+  document.querySelectorAll('#services-container input[type=checkbox]').forEach(cb => {
+    if (cb.checked && CONFIG.serviceM[cb.dataset.id]) {
+      serviceMultiplier *= CONFIG.serviceM[cb.dataset.id];
+    }
+  });
+
+  const rawHours = (baseHours + zoneHours) * serviceMultiplier;
+
+  // Multiplicateurs
+  const scheduleM = CONFIG.scheduleM[horaire]  || 1.0;
+  const accessM   = CONFIG.accessM[acces]      || 1.0;
+  const dirtM     = CONFIG.dirtM[salete]       || 1.0;
+  const distM     = CONFIG.distanceM[distance] || 1.0;
+  const combined  = scheduleM * accessM * dirtM * distM;
+
+  const adjustedHours = rawHours * combined;
+  const parkingFee    = CONFIG.parkingFee[parking] || 0;
+  const laborCost     = adjustedHours * CONFIG.hourlyRate;
+  const rawCost       = laborCost + CONFIG.overhead + parkingFee;
+  let pricePerVisit   = rawCost * CONFIG.margin;
+  pricePerVisit       = Math.max(pricePerVisit, CONFIG.minPrice);
+  pricePerVisit       = Math.round(pricePerVisit / 5) * 5;
+
+  const weeksPerMonth = contrat === 'monthly' ? 4.33 : 4;
+  const visites       = Math.round(jours * weeksPerMonth);
+  const monthly       = pricePerVisit * visites;
+
+  const workers = adjustedHours <= 2 ? 1 : adjustedHours <= 4 ? 2 : Math.ceil(adjustedHours / 2);
+
+  return { pricePerVisit, monthly, visites, sqft, jours, adjustedHours, workers, rawHours, zoneHours, baseHours };
+}
+
+// ─── CALCULER ET AFFICHER ───
+function calculerEtAfficher() {
+  const client = document.getElementById('f-client').value.trim();
+  if (!client) { showToast('Entrez le nom du client'); return; }
+
+  const calc = recalculer();
+  const type = document.getElementById('f-type').value;
+  const horaires = { day:'Jour', evening:'Soir', night:'Nuit' };
+
+  document.getElementById('p-client').textContent = client;
+  document.getElementById('p-superficie').textContent = calc.sqft > 0 ? Math.round(calc.sqft).toLocaleString('fr-CA') + ' pi²' : '—';
+  document.getElementById('p-heures').textContent = calc.adjustedHours > 0 ? '~' + calc.adjustedHours.toFixed(1) + 'h / visite' : '—';
+  document.getElementById('p-jours').textContent = calc.jours + ' jour' + (calc.jours > 1 ? 's' : '');
+  document.getElementById('p-visites').textContent = '~' + calc.visites;
+  document.getElementById('p-horaire').textContent = horaires[document.getElementById('f-horaire').value] || 'Soir';
+  document.getElementById('p-workers').textContent = calc.workers + ' personne' + (calc.workers > 1 ? 's' : '');
+  document.getElementById('p-prix').textContent = calc.monthly > 0 ? calc.monthly.toLocaleString('fr-CA') + ' $' : '— $';
+  document.getElementById('p-visite-prix').textContent = calc.pricePerVisit > 0 ? calc.pricePerVisit.toLocaleString('fr-CA') + ' $ / visite' : '';
+
+  // Zones
+  const zoneLabels = Object.entries(selectedZones);
+  const zonesBlock = document.getElementById('p-zones-block');
+  const zonesEl = document.getElementById('p-zones');
+  if (zoneLabels.length > 0) {
+    zonesBlock.style.display = 'block';
+    zonesEl.innerHTML = zoneLabels.map(([id, count]) => {
+      const zone = (ZONES[type] || []).find(z => z.id === id);
+      const label = zone ? zone.label : id;
+      return `<div class="preview-zone-chip">${label}${count > 1 ? ' ×' + count : ''}</div>`;
+    }).join('');
+  } else {
+    zonesBlock.style.display = 'none';
+  }
+
+  document.getElementById('p-before-calc').style.display = 'none';
+  document.getElementById('p-after-calc').style.display = 'block';
+  document.getElementById('p-calc-btn-zone').style.display = 'none';
+  const actions = document.getElementById('p-actions');
+  actions.style.display = 'flex';
+  actions.style.flexDirection = 'column';
+  actions.style.gap = '7px';
+  actions.style.padding = '0 16px 14px';
+}
+
+function resetCalcul() {
+  document.getElementById('p-before-calc').style.display = 'block';
+  document.getElementById('p-after-calc').style.display = 'none';
+  document.getElementById('p-calc-btn-zone').style.display = 'block';
+  document.getElementById('p-actions').style.display = 'none';
+  document.getElementById('p-client').textContent = '—';
+}
+
+// ─── SAUVEGARDER ───
+function sauvegarder() {
+  const client = document.getElementById('f-client').value.trim();
+  if (!client) { showToast('Entrez le nom du client'); return; }
+
+  const calc = recalculer();
+  const days = getSelectedDays();
+  const type = document.getElementById('f-type').value;
+
+  const soumission = {
+    id: Date.now(),
+    numero: '2025-' + String(quoteCounter).padStart(4, '0'),
+    date: new Date().toLocaleDateString('fr-CA'),
+    client,
+    contact: document.getElementById('f-contact').value,
+    tel: document.getElementById('f-tel').value,
+    email: document.getElementById('f-email').value,
+    adresse: document.getElementById('f-adresse').value,
+    ville: document.getElementById('f-ville').value,
+    superficie: calc.sqft,
+    type,
+    acces: document.getElementById('f-acces').value,
+    parking: document.getElementById('f-parking').value,
+    salete: document.getElementById('f-salete').value,
+    horaire: document.getElementById('f-horaire').value,
+    heures: calc.adjustedHours,
+    jours: days,
+    joursPerWeek: days.length,
+    visites: calc.visites,
+    distance: document.getElementById('f-distance').value,
+    contrat: document.getElementById('f-contrat').value,
+    zones: { ...selectedZones },
+    zoneType: type,
+    prixVisite: calc.pricePerVisit,
+    prixMensuel: calc.monthly,
+    workers: calc.workers,
+    notes: document.getElementById('f-notes').value,
+    status: 'draft',
+  };
+
+  soumissions.unshift(soumission);
+  quoteCounter++;
+  localStorage.setItem('yhs-soumissions', JSON.stringify(soumissions));
+  localStorage.setItem('yhs-counter', quoteCounter);
+  showToast('✓ Soumission N° ' + soumission.numero + ' sauvegardée');
+  setTimeout(() => showView('liste'), 1200);
+}
+
+// ─── RENDU LISTES ───
+function renderListes() {
+  updateStats();
+  const html = soumissions.length > 0 ? tableHtml(soumissions) : emptyHtml();
+  document.getElementById('dashboard-table').innerHTML = soumissions.length > 0 ? tableHtml(soumissions.slice(0,5)) : emptyHtml();
+  document.getElementById('liste-table').innerHTML = html;
+}
+
+function tableHtml(list) {
+  const sLabel = { draft:'Brouillon', sent:'Envoyée', signed:'Signée' };
+  const sClass = { draft:'badge-draft', sent:'badge-sent', signed:'badge-signed' };
+  return `<table>
+    <thead><tr><th>N°</th><th>Client</th><th>Date</th><th>Fréquence</th><th>Heures/visite</th><th>Mensuel</th><th>Statut</th><th></th></tr></thead>
+    <tbody>${list.map(s => `<tr>
+      <td style="font-weight:600;color:var(--blue)">${s.numero}</td>
+      <td>${s.client}</td>
+      <td style="color:var(--muted)">${s.date}</td>
+      <td>${s.joursPerWeek}×/sem · ~${s.visites}/mois</td>
+      <td>~${(s.heures||0).toFixed(1)}h</td>
+      <td style="font-weight:700">${s.prixMensuel.toLocaleString('fr-CA')} $</td>
+      <td><span class="badge ${sClass[s.status]}">${sLabel[s.status]}</span></td>
+      <td>
+        <button class="action-btn" onclick="voirDetail(${s.id})">Voir</button>
+        <button class="action-btn" onclick="changerStatus(${s.id},'signed')" title="Marquer signée">✓</button>
+        <button class="action-btn" onclick="supprimer(${s.id})" style="color:#dc2626">✕</button>
+      </td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+function emptyHtml() {
+  return `<div class="empty-state"><div class="empty-icon">📋</div><h3>Aucune soumission</h3><p>Créez votre première soumission.</p></div>`;
+}
+
+function updateStats() {
+  document.getElementById('stat-total').textContent = soumissions.length;
+  const valeur = soumissions.reduce((sum,s) => sum + s.prixMensuel, 0);
+  document.getElementById('stat-valeur').textContent = valeur.toLocaleString('fr-CA') + ' $';
+  document.getElementById('stat-signees').textContent = soumissions.filter(s => s.status === 'signed').length;
+}
+
+function changerStatus(id, status) {
+  const s = soumissions.find(s => s.id === id);
+  if (s) { s.status = status; localStorage.setItem('yhs-soumissions', JSON.stringify(soumissions)); renderListes(); showToast('Statut mis à jour'); }
+}
+
+function supprimer(id) {
+  if (!confirm('Supprimer cette soumission?')) return;
+  soumissions = soumissions.filter(s => s.id !== id);
+  localStorage.setItem('yhs-soumissions', JSON.stringify(soumissions));
+  renderListes();
+  showToast('Soumission supprimée');
+}
+
+function voirDetail(id) {
+  const s = soumissions.find(s => s.id === id);
+  if (!s) return;
+  const zoneLabels = Object.entries(s.zones || {}).map(([zid, count]) => {
+    const zone = (ZONES[s.zoneType] || []).find(z => z.id === zid);
+    return (zone ? zone.label : zid) + (count > 1 ? ' ×' + count : '');
+  });
+  document.getElementById('modal-title').textContent = s.numero + ' — ' + s.client;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-item"><div class="dk">Client</div><div class="dv">${s.client}</div></div>
+      <div class="detail-item"><div class="dk">Date</div><div class="dv">${s.date}</div></div>
+      <div class="detail-item"><div class="dk">Superficie</div><div class="dv">${Math.round(s.superficie||0).toLocaleString('fr-CA')} pi²</div></div>
+      <div class="detail-item"><div class="dk">Fréquence</div><div class="dv">${s.joursPerWeek} soirs/sem</div></div>
+      <div class="detail-item"><div class="dk">Visites/mois</div><div class="dv">~${s.visites}</div></div>
+      <div class="detail-item"><div class="dk">Heures/visite</div><div class="dv">~${(s.heures||0).toFixed(1)}h</div></div>
+      <div class="detail-item"><div class="dk">Équipe</div><div class="dv">${s.workers || 1} personne(s)</div></div>
+      <div class="detail-item"><div class="dk">Horaire</div><div class="dv">${{day:'Jour',evening:'Soir',night:'Nuit'}[s.horaire]||'Soir'}</div></div>
+    </div>
+    ${zoneLabels.length > 0 ? `<div style="margin-top:12px;"><div style="font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:6px;">Zones</div><div style="display:flex;flex-wrap:wrap;gap:4px;">${zoneLabels.map(z => `<span style="background:var(--light);border:1px solid var(--border);border-radius:3px;padding:2px 7px;font-size:11px;">${z}</span>`).join('')}</div></div>` : ''}
+    <div class="price-tag"><div class="pl">Prix mensuel</div><div class="pm">${s.prixMensuel.toLocaleString('fr-CA')} $</div></div>
+    ${s.notes ? `<div style="margin-top:12px;font-size:11.5px;color:var(--muted);font-style:italic;padding:10px;background:var(--card-bg);border-radius:5px;">${s.notes}</div>` : ''}`;
+  document.getElementById('modal-pdf-btn').onclick = () => { fermerModal(); genererPDFFromSoumission(s); };
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function fermerModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+
+// ─── PDF ───
+function genererPDF() {
+  const client = document.getElementById('f-client').value.trim();
+  if (!client) { showToast('Entrez le nom du client'); return; }
+  const calc = recalculer();
+  const type = document.getElementById('f-type').value;
+  const zoneLabels = Object.entries(selectedZones).map(([id, count]) => {
+    const zone = (ZONES[type] || []).find(z => z.id === id);
+    return { label: zone ? zone.label : id, count };
+  });
+  const s = {
+    numero: '2025-' + String(quoteCounter).padStart(4, '0'),
+    date: new Date().toLocaleDateString('fr-CA', {day:'numeric',month:'long',year:'numeric'}),
+    client,
+    contact: document.getElementById('f-contact').value,
+    adresse: document.getElementById('f-adresse').value,
+    ville: document.getElementById('f-ville').value,
+    tel: document.getElementById('f-tel').value,
+    email: document.getElementById('f-email').value,
+    superficie: calc.sqft,
+    jours: getSelectedDays(),
+    joursPerWeek: getSelectedDays().length,
+    visites: calc.visites,
+    heures: calc.adjustedHours,
+    workers: calc.workers,
+    horaire: document.getElementById('f-horaire').value,
+    parking: document.getElementById('f-parking').value,
+    acces: document.getElementById('f-acces').value,
+    salete: document.getElementById('f-salete').value,
+    prixVisite: calc.pricePerVisit,
+    prixMensuel: calc.monthly,
+    zoneLabels,
+  };
+  genererPDFFromSoumission(s);
+}
+
+function genererPDFFromSoumission(s) {
+  const today = new Date().toLocaleDateString('fr-CA', {day:'numeric',month:'long',year:'numeric'});
+  const valid  = new Date(Date.now()+30*24*60*60*1000).toLocaleDateString('fr-CA', {day:'numeric',month:'long',year:'numeric'});
+  const freq   = s.joursPerWeek + ' soirs / semaine';
+  const jours  = Array.isArray(s.jours) ? s.jours.join(' · ') : (s.jours || '');
+  const horaires = { day:'Jour', evening:'Soir', night:'Nuit' };
+
+  const zonesHtml = (s.zoneLabels || []).map(z =>
+    `<div class="svc">${z.label}${z.count > 1 ? ' ×' + z.count : ''}</div>`
+  ).join('');
+
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"/>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#1a1a2e}
+    @page{margin:16mm 18mm 14mm 18mm}
+    .header{display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:10px;border-bottom:3px solid #1B3A6B;margin-bottom:18px}
+    .cn{font-size:21px;font-weight:800;color:#1B3A6B}.cs{font-size:10.5px;color:#888;margin-top:3px}
+    .ri{text-align:right;font-size:11px;color:#666;line-height:1.7}
+    .qbar{background:#1B3A6B;color:white;padding:10px 16px;border-radius:6px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+    .qbar h1{font-size:13px;font-weight:700}
+    .qmeta{font-size:10px;text-align:right;line-height:1.8;opacity:.9}
+    .vbadge{background:#FEF9C3;color:#92400E;border-radius:4px;padding:2px 8px;font-size:10px;font-weight:700}
+    .intro{font-size:11px;line-height:1.8;color:#444;margin-bottom:14px;padding:10px 13px;background:#F9FAFB;border-left:3px solid #1B3A6B;border-radius:0 5px 5px 0}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+    .card{background:#F4F7FB;border:1px solid #DDE3ED;border-radius:6px;padding:11px 13px}
+    .card h3{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:#2563EB;margin-bottom:7px;padding-bottom:4px;border-bottom:1px solid #DDE3ED}
+    .row{display:flex;justify-content:space-between;font-size:10.5px;padding:3px 0;border-bottom:1px solid #f0f0f0}
+    .row:last-child{border-bottom:none}.lbl{color:#777}.val{font-weight:600;text-align:right}
+    .card-full{background:#F4F7FB;border:1px solid #DDE3ED;border-radius:6px;padding:11px 13px;margin-bottom:12px}
+    .card-full h3{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:#2563EB;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #DDE3ED}
+    .svc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+    .svc{font-size:10.5px;padding:3px 7px;background:white;border:1px solid #DDE3ED;border-radius:3px}
+    .svc::before{content:'✓  ';color:#16A34A;font-weight:700}
+    .note{font-size:10px;color:#888;font-style:italic;margin-top:8px;line-height:1.5}
+    .prix{background:#1B3A6B;border-radius:6px;padding:14px 18px;margin-bottom:12px;color:white;display:flex;justify-content:space-between;align-items:center}
+    .pl{font-size:8.5px;text-transform:uppercase;letter-spacing:1px;opacity:.7;margin-bottom:4px}
+    .pm{font-size:28px;font-weight:800}.pr{text-align:right;font-size:10px;opacity:.8;line-height:1.9}
+    .cond{font-size:10.5px;color:#555;line-height:1.9;list-style:none;columns:2;gap:18px}
+    .cond li{padding-left:11px;position:relative}.cond li::before{content:'·';position:absolute;left:2px;color:#2563EB;font-weight:700}
+    .cond li.b{color:#1a1a2e;font-weight:700}
+    .sigs{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:36px}
+    .sl{font-size:8.5px;text-transform:uppercase;letter-spacing:.8px;color:#999;margin-bottom:34px}
+    .sline{border-bottom:1px solid #ccc;margin-bottom:5px}.sname{font-size:11px;font-weight:600}
+    .ssub{font-size:9.5px;color:#999;margin-top:2px}
+    .footer{margin-top:18px;border-top:1px solid #DDE3ED;padding-top:7px;display:flex;justify-content:space-between;font-size:9px;color:#aaa}
+  </style></head><body>
+  <div class="header">
+    <div><div class="cn">YHS inc.</div><div class="cs">Services d'entretien ménager commercial — Montréal, QC</div></div>
+    <div class="ri">Représentant : Hammoum Samy</div>
+  </div>
+  <div class="qbar">
+    <h1>Soumission de services — ${freq}</h1>
+    <div class="qmeta">N° ${s.numero} · ${today}<br/><span class="vbadge">Valide jusqu'au ${valid}</span></div>
+  </div>
+  <div class="intro">Suite à notre rencontre, voici notre proposition pour l'entretien de ${s.client}. Le service couvre l'entretien ${s.joursPerWeek === 7 ? '7 soirs par semaine, sans exception, pour assurer une propreté constante tous les jours.' : `${s.joursPerWeek} soirs par semaine, pour maintenir un environnement propre et accueillant au quotidien.`}</div>
+  <div class="two-col">
+    <div class="card"><h3>Client</h3>
+      <div class="row"><span class="lbl">Établissement</span><span class="val">${s.client}</span></div>
+      ${s.adresse?`<div class="row"><span class="lbl">Adresse</span><span class="val">${s.adresse}</span></div>`:''}
+      ${s.ville?`<div class="row"><span class="lbl">Ville</span><span class="val">${s.ville}</span></div>`:''}
+      ${s.tel?`<div class="row"><span class="lbl">Téléphone</span><span class="val">${s.tel}</span></div>`:''}
+      ${s.email?`<div class="row"><span class="lbl">Courriel</span><span class="val">${s.email}</span></div>`:''}
+    </div>
+    <div class="card"><h3>Bâtiment</h3>
+      <div class="row"><span class="lbl">Superficie</span><span class="val">~${Math.round(s.superficie||0).toLocaleString('fr-CA')} pi²</span></div>
+      <div class="row"><span class="lbl">Accès</span><span class="val">Clé fournie par le client</span></div>
+      <div class="row"><span class="lbl">Stationnement</span><span class="val">Accessible</span></div>
+      <div class="row"><span class="lbl">Heures / visite</span><span class="val">~${(s.heures||0).toFixed(1)}h</span></div>
+      <div class="row"><span class="lbl">Équipe</span><span class="val">${s.workers||1} personne(s)</span></div>
+    </div>
+  </div>
+  ${zonesHtml ? `<div class="card-full"><h3>Zones couvertes</h3><div class="svc-grid">${zonesHtml}</div></div>` : ''}
+  <div class="card-full"><h3>Services inclus</h3>
+    <div class="svc-grid">
+      <div class="svc">Vider les poubelles</div><div class="svc">Aspirateur</div>
+      <div class="svc">Mop des planchers</div><div class="svc">Toilettes / douches</div>
+      <div class="svc">Dépoussiérage</div><div class="svc">Plinthes</div>
+      <div class="svc" style="color:#666;font-style:italic;::before{content:'↻'}">Dépoussiérage complet (1×/sem)</div>
+      <div class="svc" style="color:#666;font-style:italic;">Miroirs (1×/sem)</div>
+    </div>
+    <div class="note">Produits et équipements fournis par YHS inc. — Consommables (papier toilette, savon, sacs poubelles) à la charge du client.</div>
+  </div>
+  <div class="card-full"><h3>Fréquence</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="row"><span class="lbl">Fréquence</span><span class="val">${freq}</span></div>
+      <div class="row"><span class="lbl">Jours</span><span class="val">${jours}</span></div>
+      <div class="row"><span class="lbl">Visites / mois</span><span class="val">~${s.visites}</span></div>
+      <div class="row"><span class="lbl">Horaire</span><span class="val">${horaires[s.horaire]||'Soir'}</span></div>
+      <div class="row"><span class="lbl">Date de début</span><span class="val">À confirmer</span></div>
+    </div>
+  </div>
+  <div class="prix">
+    <div><div class="pl">Prix mensuel</div><div class="pm">${s.prixMensuel.toLocaleString('fr-CA')} $</div></div>
+    <div class="pr">Taxes (TPS/TVQ) en sus<br/>Paiement net 30 jours<br/>Virement ou chèque</div>
+  </div>
+  <div class="card-full"><h3>Conditions</h3>
+    <ul class="cond">
+      <li>Devis valable 30 jours à compter de la date d'émission</li>
+      <li class="b">Contrat d'une durée d'un an, renouvelable automatiquement</li>
+      <li class="b">Non résiliable après 60 jours suivant la date de début</li>
+      <li>Résiliation par écrit avec préavis de 30 jours</li>
+      <li>Révision annuelle des tarifs possible avec préavis de 30 jours</li>
+      <li>Consommables à la charge du client</li>
+    </ul>
+  </div>
+  <div class="sigs">
+    <div><div class="sl">Signature du client</div><div class="sline"></div><div class="sname">${s.client}</div><div class="ssub">Date : _______________</div></div>
+    <div><div class="sl">Signature du représentant</div><div class="sline"></div><div class="sname">Hammoum Samy — YHS inc.</div><div class="ssub">${today}</div></div>
+  </div>
+  <div class="footer"><div>YHS inc. — Services d'entretien ménager commercial</div><div>Soumission N° ${s.numero}</div></div>
+  </body></html>`;
+
+  const w = window.open('', '_blank');
+  w.document.write(html);
+  w.document.close();
+  setTimeout(() => w.print(), 500);
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─── INIT ───
+renderListes();
+recalculer();
+</script>
+</body>
+</html>
